@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentsamendu Konputazionala: Ikasgelako Simulazioa</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --tech-color: #3498db;
+            --science-color: #e74c3c;
+            --pe-color: #2ecc71;
+            --box-bg: #ffffff;
+            --accent-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 { color: var(--accent-color); margin-bottom: 20px; }
+
+        /* Jardueren deskribapen koadroa (Goian) */
+        .activity-header {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 1200px;
+            background: #dfe6e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #b2bec3;
+        }
+
+        .activity-info { text-align: center; font-size: 0.9rem; flex: 1; }
+        .activity-info strong { display: block; color: #2d3436; text-transform: uppercase; margin-bottom: 5px; }
+
+        .main-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 1300px;
+        }
+
+        /* Ezkerreko koadro handia */
+        #source-container {
+            flex: 1;
+            min-height: 600px;
+            background: var(--box-bg);
+            border: 3px solid var(--accent-color);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Eskumako koadroak */
+        .target-grid {
+            flex: 1.2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .drop-zone {
+            background: var(--box-bg);
+            border: 2px solid #bdc3c7;
+            border-radius: 12px;
+            height: 300px;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .drop-zone h3 {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #ffffff;
+            background: var(--accent-color);
+            margin: 0;
+            padding: 12px;
+            border-radius: 10px 10px 0 0;
+            pointer-events: none;
+        }
+
+        /* Blokeak */
+        .phrase-block {
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            cursor: grab;
+            font-size: 0.85rem;
+            width: 180px;
+            position: absolute;
+            z-index: 100;
+            line-height: 1.4;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .phrase-block:active { cursor: grabbing; scale: 1.05; }
+        .tech { background-color: var(--tech-color); border-left: 5px solid #2980b9; }
+        .science { background-color: var(--science-color); border-left: 5px solid #c0392b; }
+        .pe { background-color: var(--pe-color); border-left: 5px solid #27ae60; }
+
+        /* Kontrolak */
+        .controls { margin-top: 30px; display: flex; gap: 15px; }
+        button { 
+            padding: 12px 30px; border: none; border-radius: 30px; 
+            cursor: pointer; font-weight: bold; color: white; 
+            font-size: 1rem; transition: 0.3s;
+        }
+        #start-btn { background-color: #2980b9; }
+        #check-btn { background-color: #27ae60; }
+        #reset-btn { background-color: #7f8c8d; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        #feedback {
+            font-size: 180px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            z-index: 1000;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Pentsamendu Konputazionala Simulazioa</h1>
+
+    <div class="activity-header">
+        <div class="activity-info">
+            <strong>Teknologia</strong>
+            Arduino bidezko negutegi automatizatu baten diseinua.
+        </div>
+        <div class="activity-info" style="border-left: 1px solid #b2bec3; border-right: 1px solid #b2bec3;">
+            <strong>Fisika eta Kimika</strong>
+            Erreakzio kimiko baten abiaduran eragiten duten faktoreen analisia.
+        </div>
+        <div class="activity-info">
+            <strong>Hezkuntza Fisikoa</strong>
+            Eskubaloiko defentsa-sistema baten koordinazio taktikoa.
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div id="source-container">
+            <div id="feedback"></div>
+            </div>
+
+        <div class="target-grid">
+            <div class="drop-zone" data-phase="1"><h3>1. Deskonposizioa</h3></div>
+            <div class="drop-zone" data-phase="2"><h3>2. Patroiak</h3></div>
+            <div class="drop-zone" data-phase="3"><h3>3. Abstrakzioa</h3></div>
+            <div class="drop-zone" data-phase="4"><h3>4. Algoritmoa</h3></div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="start-btn" onclick="startGame()">Hasi Jolasa</button>
+        <button id="check-btn" onclick="checkResults()">Egiaztatu</button>
+        <button id="reset-btn" onclick="resetGame()">Berrekin</button>
+    </div>
+
+    <script>
+        const data = [
+            // Teknologia: Negutegia
+            { id: 1, phase: 1, cat: "tech", text: "Negutegia hiru unitatetan banatu: ura, argia eta tenperatura." },
+            { id: 2, phase: 2, cat: "tech", text: "Hezetasun-sentsoreak eguneko ordu berdinetan ematen dituen datuak alderatu." },
+            { id: 3, phase: 3, cat: "tech", text: "Kableen egitura estetikoa alde batera utzi eta fluxu elektrikoan zentratu." },
+            { id: 4, phase: 4, cat: "tech", text: "Hezetasuna %20tik behera dagoenean ponpa pizteko kodea idatzi." },
+            
+            // Fisika-Kimika: Erreakzioa
+            { id: 5, phase: 1, cat: "science", text: "Erreakzioa aztertu: tenperatura, kontzentrazioa eta katalizatzailea bereizi." },
+            { id: 6, phase: 2, cat: "science", text: "Tenperatura 10 gradu igotzen den bakoitzean abiadura bikoizten dela ikusi." },
+            { id: 7, phase: 3, cat: "science", text: "Erreaktiboen kolore aldaketa baztertu eta soilik masa-unitateak erabili." },
+            { id: 8, phase: 4, cat: "science", text: "Laborategiko saiakuntza segurtasunez egiteko urratsen protokoloa sortu." },
+            
+            // Hezkuntza Fisikoa: Eskubaloia
+            { id: 9, phase: 1, cat: "pe", text: "Defentsa-estrategia zati txikitan banatu: blokeoa, desplazamendua eta laguntza." },
+            { id: 10, phase: 2, cat: "pe", text: "Aurkariak pibotearekin egiten dituen jokaldi errepikakorrak identifikatu." },
+            { id: 11, phase: 3, cat: "pe", scope: "Hezkuntza Fisikoa", text: "Publikoaren zarata ezetsi eta soilik jokalarien posizioari erreparatu." },
+            { id: 12, phase: 4, cat: "pe", text: "Kontraeraso azkar bat egiteko pase-sekuentzia zehatza finkatu." }
+        ];
+
+        let offsetX = 0, offsetY = 0;
+
+        function startGame() {
+            const source = document.getElementById('source-container');
+            const blocks = source.querySelectorAll('.phrase-block');
+            blocks.forEach(b => b.remove());
+            document.getElementById('feedback').style.display = 'none';
+
+            const shuffled = [...data].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `phrase-block ${item.cat}`;
+                div.textContent = item.text;
+                div.id = `item-${item.id}`;
+                div.draggable = true;
+                div.dataset.phase = item.phase;
+                
+                // Antolaketa ezkerrean
+                div.style.left = (20 + (index % 3) * 195) + "px";
+                div.style.top = (20 + Math.floor(index / 3) * 130) + "px";
+
+                div.addEventListener('dragstart', (e) => {
+                    const rect = e.target.getBoundingClientRect();
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                    e.dataTransfer.setData('text/plain', e.target.id);
+                });
+
+                source.appendChild(div);
+            });
+        }
+
+        document.querySelectorAll('.drop-zone, #source-container').forEach(zone => {
+            zone.addEventListener('dragover', e => e.preventDefault());
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                const id = e.dataTransfer.getData('text/plain');
+                const element = document.getElementById(id);
+                if(!element) return;
+
+                const zoneRect = zone.getBoundingClientRect();
+                let left = e.clientX - zoneRect.left - offsetX;
+                let top = e.clientY - zoneRect.top - offsetY;
+
+                // Mantendu koadroaren barruan
+                left = Math.max(5, Math.min(left, zoneRect.width - element.offsetWidth - 5));
+                top = Math.max(5, Math.min(top, zoneRect.height - element.offsetHeight - 5));
+
+                element.style.left = left + "px";
+                element.style.top = top + "px";
+                
+                zone.appendChild(element);
+            });
+        });
+
+        function checkResults() {
+            const zones = document.querySelectorAll('.drop-zone');
+            const source = document.getElementById('source-container');
+            const feedback = document.getElementById('feedback');
+            let correct = true;
+            let totalInZones = 0;
+
+            zones.forEach(zone => {
+                const phase = zone.dataset.phase;
+                const items = zone.querySelectorAll('.phrase-block');
+                totalInZones += items.length;
+                items.forEach(item => {
+                    if (item.dataset.phase !== phase) correct = false;
+                });
+            });
+
+            if (totalInZones === 12 && correct && source.querySelectorAll('.phrase-block').length === 0) {
+                feedback.innerHTML = "😊";
+                feedback.style.color = "#27ae60";
+            } else {
+                feedback.innerHTML = "😡";
+                feedback.style.color = "#e74c3c";
+            }
+            feedback.style.display = 'block';
+        }
+
+        function resetGame() { location.reload(); }
+
+        window.onload = startGame;
+    </script>
+</body>
+</html>
